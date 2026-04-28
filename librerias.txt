@@ -1,0 +1,37 @@
+pip install Flask
+
+para correr la api el siguiente comando es:  python app.py
+
+http://127.0.0.1:5000/users/2654 sirve para hacer una petición a tu API en Flask (es decir, a tu servidor local)
+
+http://127.0.0.1:5000/users/2654?query=test2 la misma ruta que antes, pero ahora le estás enviando parámetros adicionales (query params).
+
+
+
+
+from flask import Flask, jsonify, request
+app = Flask(__name__) # Crea una instancia de la clase Flask. Esta instancia será nuestra aplicación WSGI.
+
+@app.route('/')# Define una ruta para la URL raíz ('/'). Cuando un usuario accede a esta URL, se ejecutará la función 'home'.
+def root():# Define la función 'root' que se ejecutará cuando se acceda a la URL raíz. Esta función devuelve una respuesta HTTP.
+    return "home" # Devuelve la cadena "root" como respuesta a la solicitud HTTP.
+
+# enpoints  se pueden usar para obtener, crear, actualizar o eliminar recursos relacionados con usuarios
+@app.route("/users/<int:user_id>")# Define una ruta para la URL '/users/<int:user_id>'. El '<int:user_id>' es un parámetro de ruta que captura un valor entero y lo pasa a la función 'get_user' como argumento.
+def get_user(user_id):# Define la función 'get_user' que se ejecutará cuando se acceda a la URL '/users/<int:user_id>'. Esta función toma el parámetro 'user_id' y devuelve una respuesta HTTP.
+    user={'id':user_id, 'name': 'test','telefono': "321-789-790"}# Crea un diccionario 'user' con información ficticia sobre un usuario, utilizando el 'user_id' capturado de la URL.
+    #/users/1234?query=query_test
+    query=request.args.get("query")# Obtiene el valor del parámetro de consulta 'query' de la URL utilizando 'request.args.get("query")'. Esto permite que la función maneje solicitudes con parámetros de consulta adicionales.
+    if query:
+        user["query"]=query # Si el parámetro de consulta 'query' está presente, se agrega al diccionario 'user' con la clave 'query'.
+    return jsonify(user),200    # Devuelve el diccionario 'user' como una respuesta JSON utilizando 'jsonify(user)' y establece el código de estado HTTP en 200 (OK).
+
+@app.route("/users", methods=["POST"])# Define una ruta para la URL '/users' que acepta solicitudes POST. Esto se utiliza para crear un nuevo usuario.
+def create_user():# Define la función 'create_user' que se ejecutará cuando se acceda a la URL '/users' con una solicitud POST. Esta función maneja la creación de un nuevo usuario.
+    data=request.get_json()# Obtiene los datos JSON enviados en el cuerpo de la solicitud utilizando 'request.get_json()'. Esto permite que la función maneje solicitudes POST con datos JSON.
+    data['status']="user created" # Agrega una nueva clave 'status' al diccionario 'data' con el valor "user created". Esto indica que el usuario ha sido creado exitosamente.
+    return jsonify(data),201 # Devuelve los datos recibidos como una respuesta JSON utilizando 'jsonify(data)' y establece el código de estado HTTP en 201 (Created), indicando que se ha creado un nuevo recurso.
+
+if __name__=='__main__':
+    app.run(debug=True)# Ejecuta la aplicación Flask en modo de depuración. Esto permite que el servidor se reinicie automáticamente cuando se realicen cambios en el código y proporciona información detallada sobre los errores.
+
